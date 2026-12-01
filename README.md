@@ -10,7 +10,7 @@ FIAP · Inteligência Artificial · 2º semestre de 2026 · Challenge Forzy
 
 **Documento final (documentação viva, Sprints 1 a 4):** [`Forzy_Governanca_Sprint4_Documento_Final.pdf`](Forzy_Governanca_Sprint4_Documento_Final.pdf) · editável: [`.docx`](Forzy_Governanca_Sprint4_Documento_Final.docx)
 
-**Vídeo de defesa (YouTube, não listado):** _link a inserir_
+**Vídeo de defesa (YouTube, não listado):** https://youtu.be/usVReE7mgvU
 
 ## O que tem em cada sprint
 
