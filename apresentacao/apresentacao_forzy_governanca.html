@@ -56,6 +56,24 @@ html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden;touch-
 #stage section.on{display:flex}
 .nota{display:none}
 body.notas .nota{display:block;position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.88);color:#fff;font-size:30px;padding:24px 128px}
+
+#stage section{opacity:0;transition:opacity .45s ease}
+#stage section.on{opacity:1}
+#stage section.on>*{animation:entra .6s cubic-bezier(.2,.7,.2,1) both}
+#stage section.on>*:nth-child(2){animation-delay:.08s}#stage section.on>*:nth-child(3){animation-delay:.16s}#stage section.on>*:nth-child(4){animation-delay:.24s}#stage section.on>*:nth-child(5){animation-delay:.32s}
+#stage section.on .card,#stage section.on .rowcap,#stage section.on tr{animation:entra .6s cubic-bezier(.2,.7,.2,1) both}
+#stage section.on .card:nth-child(2),#stage section.on .rowcap:nth-child(2),#stage section.on tr:nth-child(2){animation-delay:.25s}
+#stage section.on .card:nth-child(3),#stage section.on .rowcap:nth-child(3),#stage section.on tr:nth-child(3){animation-delay:.35s}
+#stage section.on .card:nth-child(4),#stage section.on tr:nth-child(4){animation-delay:.45s}
+#stage section.on tr:nth-child(5){animation-delay:.55s}#stage section.on tr:nth-child(6){animation-delay:.65s}
+@keyframes entra{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+#stage img{cursor:zoom-in;transition:transform .35s ease,box-shadow .35s ease;position:relative}
+#stage img:hover{transform:scale(1.04);box-shadow:0 20px 60px rgba(0,0,0,.45);z-index:3}
+#zoom{position:fixed;inset:0;background:rgba(5,10,20,.92);display:flex;align-items:center;justify-content:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+#zoom.on{opacity:1;pointer-events:auto;cursor:zoom-out}
+#zoom img{max-width:96vw;max-height:92vh;border-radius:10px;box-shadow:0 30px 90px rgba(0,0,0,.6);transform:scale(.92);transition:transform .3s}
+#zoom.on img{transform:scale(1)}
+@media (prefers-reduced-motion:reduce){#stage section.on>*,#stage section.on .card,#stage section.on .rowcap,#stage section.on tr{animation:none}}
 #hud{position:fixed;bottom:8px;right:12px;color:#888;font:14px Arial;z-index:9}
 #hud button{font:14px Arial;margin-left:6px}
 #gire{display:none;position:fixed;inset:0;align-items:center;justify-content:center;text-align:center;color:#ddd;font:20px Arial;padding:30px;z-index:5;pointer-events:none}
@@ -213,15 +231,28 @@ body.notas .nota{display:block;position:absolute;left:0;right:0;bottom:0;backgro
 <div class="nota">Encerrar agradecendo e dizer onde está o documento final e o YAML do Metric Contract.</div>
 </section>
 </div>
-<div id="gire">Gire o celular para ver a apresentação em tela cheia</div>
+<div id="zoom"><img alt=""></div><div id="gire">Gire o celular para ver a apresentação em tela cheia</div>
 <div id="hud"><span id="n"></span><button onclick="document.body.classList.toggle('notas')">notas</button><button onclick="(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||function(){}).call(document.documentElement)">tela cheia</button></div>
 <script>
 const S=[...document.querySelectorAll('#stage section')];let i=0;
 function fit(){const W=document.documentElement.clientWidth,H=document.documentElement.clientHeight;const s=Math.min(W/1920,H/1080);document.getElementById('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
 function go(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach((e,j)=>e.classList.toggle('on',j==i));document.getElementById('n').textContent=(i+1)+' / '+S.length}
+
+const Z=document.getElementById('zoom'),ZI=Z.querySelector('img');let hov=null;
+function abre(img){ZI.src=img.src;ZI.alt=img.alt;Z.classList.add('on')}
+function fecha(){Z.classList.remove('on')}
+Z.addEventListener('click',e=>{e.stopPropagation();fecha()});Z.addEventListener('touchend',e=>{e.stopPropagation();e.preventDefault();fecha()});
+document.querySelectorAll('#stage img').forEach(im=>{
+  im.addEventListener('mouseenter',()=>{clearTimeout(hov);hov=setTimeout(()=>abre(im),550)});
+  im.addEventListener('mouseleave',()=>clearTimeout(hov));
+  im.addEventListener('click',e=>{e.stopPropagation();abre(im)});
+  im.addEventListener('touchend',e=>{e.stopPropagation();e.preventDefault();abre(im)});
+});
+Z.addEventListener('mouseleave',fecha);
+addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));fit();go(0);
-addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1)});
+addEventListener('keydown',e=>{if(Z.classList.contains('on'))return;if(['ArrowRight',' ','PageDown'].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1)});
 let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
-addEventListener('touchend',e=>{if(x0===null||e.target.tagName==='BUTTON')return;const x=e.changedTouches[0].clientX,dx=x-x0;go(i+(Math.abs(dx)>40?(dx<0?1:-1):(x>innerWidth/2?1:-1)));x0=null});
-addEventListener('click',e=>{if(e.target.tagName==='BUTTON'||('ontouchstart' in window))return;go(i+(e.clientX>innerWidth/2?1:-1))});
+addEventListener('touchend',e=>{if(Z.classList.contains('on')||x0===null||e.target.tagName==='BUTTON'||e.target.tagName==='IMG')return;const x=e.changedTouches[0].clientX,dx=x-x0;go(i+(Math.abs(dx)>40?(dx<0?1:-1):(x>innerWidth/2?1:-1)));x0=null});
+addEventListener('click',e=>{if(Z.classList.contains('on')||e.target.tagName==='BUTTON'||e.target.tagName==='IMG'||('ontouchstart' in window))return;go(i+(e.clientX>innerWidth/2?1:-1))});
 </script></body></html>
