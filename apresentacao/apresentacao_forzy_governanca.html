@@ -192,11 +192,11 @@ body.notas .nota{display:block;position:absolute;left:0;right:0;bottom:0;backgro
 <section id="s4-devdata" class="dark">
 <p class="eyebrow">SPRINT 4 · OPERAÇÃO DO DIA A DIA</p>
 <h2>Como manter o sistema funcionando</h2>
-<div class="cards">
-<div class="card anim" style="--i:0"><h3>Separar os dados</h3><p class="label">Bruto → limpo → pronto para usar.</p></div>
-<div class="card anim" style="--i:1"><h3>Barrar dado ruim</h3><p class="label">Sensor com defeito é barrado antes de virar alerta.</p></div>
-<div class="card anim" style="--i:2"><h3>Metas</h3><p class="label">Vibração aparece na tela em até 10 segundos.</p></div>
-<div class="card anim" style="--i:3"><h3>Aprender com o erro</h3><p class="label">Sensor mandou zero por 2 h. Viramos isso em regra nova.</p></div>
+<div class="cards" style="flex:1">
+<div class="card anim" style="padding:40px;gap:24px;--i:0"><h3>Separar os dados</h3><p class="label" style="font-size:36px;line-height:1.35">Bruto → limpo → pronto para usar.</p></div>
+<div class="card anim" style="padding:40px;gap:24px;--i:1"><h3>Barrar dado ruim</h3><p class="label" style="font-size:36px;line-height:1.35">Sensor com defeito é barrado antes de virar alerta.</p></div>
+<div class="card anim" style="padding:40px;gap:24px;--i:2"><h3>Metas</h3><p class="label" style="font-size:36px;line-height:1.35">Vibração aparece na tela em até 10 segundos.</p></div>
+<div class="card anim" style="padding:40px;gap:24px;--i:3"><h3>Aprender com o erro</h3><p class="label" style="font-size:36px;line-height:1.35">Sensor mandou zero por 2 h. Viramos isso em regra nova.</p></div>
 </div>
 <div class="nota">Aqui é como o sistema funcionaria no dia a dia. Primeiro, separar o dado bruto do dado limpo e do dado pronto (o nome técnico é arquitetura Medallion). Segundo, barrar sensor com defeito logo na entrada (o Quality Gate). Terceiro, ter metas de funcionamento, os SLOs. E quarto, quando der problema, analisar sem culpar ninguém: um sensor mandou zero por 2 horas e isso virou regra nova no Metric Contract.</div>
 </section>
