@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORZY - Industrial AI Governance Platform (Sprint 3)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace; background: #060d1a; color: #e2e8f0; min-height: 100vh; font-size: 12px; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #0b1426 0%, #0f1f3d 100%); border-bottom: 1px solid #1a3a6e; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { background: linear-gradient(135deg, #2563eb, #06b6d4); border-radius: 7px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #fff; letter-spacing: -1px; }
+  .logo-name { font-weight: 700; font-size: 16px; color: #f1f5f9; letter-spacing: 3px; }
+  .logo-sub { color: #4a6fa5; font-size: 10px; }
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .sensor-status { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; animation: pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .sensor-label { color: #7a9cc4; font-size: 10px; }
+  .server-time { color: #4a6fa5; font-size: 10px; }
+
+  /* Profile bar */
+  .profile-bar { background: #0b1426; padding: 6px 20px; border-bottom: 1px solid #1a3a6e; display: flex; justify-content: space-between; align-items: center; }
+  .profile-left { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: #1e3a6e; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #7a9cc4; }
+  .profile-name { color: #cbd5e1; font-size: 11px; }
+  .profile-badge { background: #0f2a50; color: #4a9fd4; padding: 2px 10px; border-radius: 20px; font-size: 9px; font-weight: 700; border: 1px solid #1e4a8a; }
+  .profile-sector { color: #4a6fa5; font-size: 10px; }
+  .profile-info { color: #4a6fa5; font-size: 10px; }
+
+  /* Profile selector */
+  .profile-select-wrap { display: flex; align-items: center; gap: 8px; }
+  .profile-select-label { color: #4a6fa5; font-size: 10px; }
+  select { background: #0f1f3d; color: #94a3b8; border: 1px solid #1a3a6e; border-radius: 5px; padding: 4px 10px; font-size: 10px; cursor: pointer; font-family: inherit; }
+  select:focus { outline: 1px solid #2563eb; }
+
+  /* Tabs */
+  .tabs { display: flex; padding: 0 20px; background: #0b1426; border-bottom: 1px solid #1a3a6e; }
+  .tab-btn { padding: 9px 16px; background: transparent; color: #4a6fa5; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-size: 11px; font-family: inherit; font-weight: 400; transition: all 0.2s; }
+  .tab-btn:hover { color: #94a3b8; }
+  .tab-btn.active { color: #4a9fd4; border-bottom: 2px solid #2563eb; font-weight: 600; background: #0f1f3d; }
+
+  /* Content */
+  .content { padding: 16px 20px; }
+
+  /* Summary cards */
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .summary-card { background: linear-gradient(135deg, #0f1f3d, #0b1426); border: 1px solid #1a3a6e; border-radius: 8px; padding: 12px 14px; border-left: 3px solid; }
+  .summary-label { color: #4a6fa5; font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
+  .summary-value { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+  .summary-sub { color: #4a6fa5; font-size: 9px; }
+
+  /* Motor grid */
+  .motor-section-label { color: #4a6fa5; font-size: 9px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+  .motor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .motor-card { background: #0f1f3d; border: 1px solid #1a3a6e; border-radius: 8px; padding: 12px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+  .motor-card:hover { border-color: #2563eb; background: #101f3a; transform: translateY(-1px); }
+  .motor-card.emergency { border-color: #7f1d1d; animation: pulse-border 1.5s infinite; }
+  @keyframes pulse-border { 0%,100%{border-color:#7f1d1d;} 50%{border-color:#dc2626;} }
+  .motor-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .motor-tag { font-size: 13px; font-weight: 700; color: #f1f5f9; letter-spacing: 1px; }
+  .motor-line { color: #4a6fa5; font-size: 9px; }
+  .status-pill { font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px; }
+  .status-normal { background: #052e1a; color: #10b981; border: 1px solid #065f3a; }
+  .status-warning { background: #2d1a00; color: #f59e0b; border: 1px solid #6b3d00; }
+  .status-critical { background: #2d0a0a; color: #ef4444; border: 1px solid #7f1d1d; }
+  .status-emergency { background: #1a0000; color: #fca5a5; border: 1px solid #991b1b; }
+  .motor-name { color: #64748b; font-size: 10px; margin-bottom: 10px; }
+  .risk-bar-wrap { margin-bottom: 8px; }
+  .risk-label-row { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .risk-label { color: #4a6fa5; font-size: 9px; }
+  .risk-value { font-size: 11px; font-weight: 700; }
+  .risk-bar { background: #0a1525; border-radius: 4px; height: 6px; overflow: hidden; }
+  .risk-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s; }
+  .motor-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .metric-item { background: #0a1525; border-radius: 4px; padding: 5px 8px; }
+  .metric-label { color: #4a6fa5; font-size: 8px; }
+  .metric-value { color: #cbd5e1; font-size: 11px; font-weight: 600; }
+  .rul-badge { position: absolute; bottom: 10px; right: 10px; background: #0a1525; color: #64748b; font-size: 8px; padding: 2px 6px; border-radius: 3px; }
+
+  /* Detail panel */
+  .detail-back { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; cursor: pointer; color: #4a9fd4; font-size: 11px; }
+  .detail-back:hover { color: #7ec8e3; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .detail-panel { background: #0f1f3d; border: 1px solid #1a3a6e; border-radius: 8px; padding: 14px; }
+  .panel-title { font-size: 11px; font-weight: 700; color: #f1f5f9; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .alert-box { background: #1a0a0a; border: 1px solid #7f1d1d; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+  .alert-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .alert-id { color: #4a6fa5; font-size: 9px; }
+  .alert-sev { font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .alert-text { color: #fca5a5; font-size: 10px; line-height: 1.6; }
+  .confidence-row { display: flex; justify-content: space-between; align-items: center; color: #64748b; font-size: 9px; margin-top: 6px; }
+  .confidence-val { color: #4a9fd4; font-weight: 600; font-size: 10px; }
+  .factors-grid { display: flex; flex-direction: column; gap: 8px; }
+  .factor-row { }
+  .factor-top { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 3px; }
+  .factor-name { color: #94a3b8; }
+  .factor-pct { font-weight: 700; }
+  .factor-bar { background: #0a1525; border-radius: 4px; height: 14px; overflow: hidden; }
+  .factor-fill { height: 100%; border-radius: 4px; }
+  .hist-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .hist-cell { background: #0a1525; border-radius: 4px; padding: 8px; text-align: center; }
+  .hist-period { color: #4a6fa5; font-size: 8px; margin-bottom: 3px; }
+  .hist-val { color: #f59e0b; font-weight: 700; font-size: 12px; }
+  .hist-sub { color: #4a6fa5; font-size: 8px; }
+  .raw-data-box { background: #060d1a; border-radius: 4px; padding: 10px; font-size: 9px; color: #4a6fa5; line-height: 1.8; }
+  .raw-data-box .key { color: #4a9fd4; }
+  .raw-data-box .val { color: #10b981; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { padding: 7px 14px; border-radius: 5px; font-size: 10px; font-family: inherit; font-weight: 700; cursor: pointer; border: 1px solid; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s; }
+  .btn-accept { background: #052e1a; color: #10b981; border-color: #065f3a; }
+  .btn-accept:hover { background: #065f3a; }
+  .btn-reject { background: #1a0000; color: #f87171; border-color: #7f1d1d; }
+  .btn-reject:hover { background: #2d0a0a; }
+  .btn-reclassify { background: #0f1f3d; color: #4a9fd4; border-color: #1a3a6e; }
+  .btn-reclassify:hover { background: #1a3a6e; }
+  .btn-disabled { opacity: 0.3; cursor: not-allowed; }
+  .rul-section { display: flex; align-items: center; justify-content: space-between; background: #0a1525; border-radius: 6px; padding: 10px 12px; margin-top: 10px; }
+  .rul-label { color: #4a6fa5; font-size: 9px; }
+  .rul-val { font-size: 16px; font-weight: 700; color: #f59e0b; }
+  .rul-unit { color: #4a6fa5; font-size: 9px; margin-left: 4px; }
+  .algo-version { color: #4a6fa5; font-size: 9px; text-align: center; margin-top: 8px; }
+
+  /* KPI grid */
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kpi-panel { background: #0f1f3d; border: 1px solid #1a3a6e; border-radius: 8px; padding: 14px; }
+  .kpi-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #1a3a6e; font-size: 11px; }
+  .kpi-row:last-child { border-bottom: none; }
+  .kpi-key { color: #64748b; }
+  .kpi-val { font-weight: 700; }
+
+  /* Audit logs */
+  .log-panel { background: #0f1f3d; border: 1px solid #1a3a6e; border-radius: 8px; padding: 16px; }
+  .log-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .log-table th { text-align: left; padding: 8px 8px; color: #4a6fa5; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #1a3a6e; }
+  .log-table td { padding: 8px 8px; border-bottom: 1px solid #1a3a6e; }
+  .log-table tr:hover td { background: #0a1525; }
+  .trace-id { color: #4a9fd4; font-family: monospace; }
+  .log-footer { margin-top: 12px; display: flex; justify-content: space-between; color: #4a6fa5; font-size: 9px; }
+  .integrity-badge { background: #052e1a; color: #10b981; padding: 2px 8px; border-radius: 10px; font-size: 9px; border: 1px solid #065f3a; }
+
+  /* Access denied */
+  .access-denied { background: #1a0a00; border: 1px dashed #6b3d00; border-radius: 8px; padding: 20px; text-align: center; color: #f59e0b; }
+  .access-denied-icon { font-size: 24px; margin-bottom: 8px; }
+  .access-denied-text { font-size: 11px; }
+
+  /* Fairness dashboard */
+  .fairness-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .bias-card { background: #0f1f3d; border: 1px solid #1a3a6e; border-radius: 8px; padding: 14px; }
+  .bias-tag { font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
+  .bias-high { background: #2d0a0a; color: #f87171; border: 1px solid #7f1d1d; }
+  .bias-med { background: #2d1a00; color: #fbbf24; border: 1px solid #6b3d00; }
+  .bias-desc { color: #64748b; font-size: 10px; line-height: 1.6; margin: 8px 0; }
+  .bias-mitigation { background: #0a1525; border-radius: 4px; padding: 8px; font-size: 9px; color: #4a9fd4; }
+
+  /* Floorplan (Sprint 2 - Governança da Visualização) */
+  .disclaimer-banner { display: flex; gap: 18px; align-items: center; background: #0a1525; border: 1px solid #1a3a6e; border-radius: 6px; padding: 8px 14px; margin-bottom: 14px; font-size: 9px; color: #7a9cc4; }
+  .disclaimer-item { display: flex; align-items: center; gap: 6px; }
+  .disclaimer-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .floorplan-wrap { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+  .floor-canvas { position: relative; background: repeating-linear-gradient(0deg, #0a1525 0px, #0a1525 24px, #0b1730 24px, #0b1730 25px), repeating-linear-gradient(90deg, #0a1525 0px, #0a1525 24px, #0b1730 24px, #0b1730 25px); border: 1px solid #1a3a6e; border-radius: 8px; height: 460px; overflow: hidden; }
+  .floor-zone { position: absolute; border: 1px dashed #1e3a6e; border-radius: 6px; }
+  .floor-zone-label { position: absolute; top: 6px; left: 8px; color: #2c4a78; font-size: 9px; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
+  .motor-pin { position: absolute; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; cursor: pointer; border: 2px solid; transform: translate(-50%,-50%); transition: all 0.15s; z-index: 2; }
+  .motor-pin:hover { transform: translate(-50%,-50%) scale(1.18); }
+  .motor-pin.selected { box-shadow: 0 0 0 4px rgba(37,99,235,0.35); }
+  .motor-pin.pin-emergency { animation: pulse-border 1.2s infinite; }
+  .pin-normal { background: #052e1a; border-color: #10b981; color: #10b981; }
+  .pin-warning { background: #2d1a00; border-color: #f59e0b; color: #f59e0b; }
+  .pin-critical { background: #2d0a0a; border-color: #ef4444; color: #ef4444; }
+  .pin-emergency { background: #1a0000; border-color: #fca5a5; color: #fca5a5; }
+  .pin-locked { position: absolute; transform: translate(-50%,-50%); z-index: 1; color: #2c4a78; font-size: 14px; }
+  .floor-legend { position: absolute; bottom: 8px; right: 10px; display: flex; gap: 10px; background: #060d1a; border: 1px solid #1a3a6e; border-radius: 6px; padding: 6px 10px; font-size: 8px; color: #4a6fa5; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 3px; }
+  .nav-side-panel { background: #0f1f3d; border: 1px solid #1a3a6e; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .nav-side-empty { color: #4a6fa5; font-size: 10px; line-height: 1.7; text-align: center; padding: 40px 10px; }
+  .lineage-badge { font-size: 9px; font-weight: 700; padding: 2px 9px; border-radius: 10px; display: inline-flex; align-items: center; gap: 4px; }
+  .lineage-validado { background: #052e1a; color: #10b981; border: 1px solid #065f3a; }
+  .lineage-ia { background: #2d1a00; color: #fbbf24; border: 1px solid #6b3d00; }
+  .lineage-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #1a3a6e; font-size: 10px; }
+  .lineage-row:last-child { border-bottom: none; }
+  .lineage-key { color: #94a3b8; }
+  .lineage-meta { color: #4a6fa5; font-size: 8px; margin-top: 2px; }
+  .justification-box { background: #0a1525; border-left: 3px solid; border-radius: 6px; padding: 9px 11px; font-size: 10px; line-height: 1.6; color: #cbd5e1; }
+  .nav-audit-table { width: 100%; border-collapse: collapse; font-size: 9px; margin-top: 4px; }
+  .nav-audit-table th { text-align: left; color: #4a6fa5; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 4px; border-bottom: 1px solid #1a3a6e; }
+  .nav-audit-table td { padding: 5px 4px; border-bottom: 1px solid #122142; color: #94a3b8; }
+
+  /* Metric Contract / Circuit Breaker (Sprint 3 - Governança dos Limiares) */
+  .gov-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .gov-panel { background: #0f1f3d; border: 1px solid #1a3a6e; border-radius: 8px; padding: 16px; }
+  .threshold-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .threshold-table th { text-align: center; color: #fff; font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; padding: 7px 6px; background: #1B3A5C; }
+  .threshold-table th:first-child { text-align: left; }
+  .threshold-table td { padding: 7px 6px; border-bottom: 1px solid #1a3a6e; text-align: center; color: #cbd5e1; }
+  .threshold-table td:first-child { text-align: left; color: #f1f5f9; font-weight: 700; }
+  .th-normal { color: #10b981 !important; }
+  .th-atencao { color: #f59e0b !important; }
+  .th-critico { color: #ef4444 !important; }
+  .th-emergencia { color: #fca5a5 !important; font-weight: 700; }
+  .gov-sim-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+  .gov-sim-label { color: #4a6fa5; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .sim-btn { padding: 7px 13px; border-radius: 5px; font-size: 10px; font-family: inherit; font-weight: 600; cursor: pointer; border: 1px solid #1a3a6e; background: #0a1525; color: #94a3b8; transition: all 0.15s; }
+  .sim-btn:hover { border-color: #2563eb; color: #cbd5e1; }
+  .sim-btn.active-normal { background: #052e1a; color: #10b981; border-color: #065f3a; }
+  .sim-btn.active-degraded { background: #2d1a00; color: #f59e0b; border-color: #6b3d00; }
+  .sim-btn.active-failure { background: #1a0000; color: #f87171; border-color: #7f1d1d; }
+  .cb-banner { border-radius: 7px; padding: 14px 16px; font-size: 11px; line-height: 1.7; border: 1px solid; }
+  .cb-ok { background: #052e1a; border-color: #065f3a; color: #a7f3d0; }
+  .cb-warn { background: #2d1a00; border-color: #6b3d00; color: #fde68a; }
+  .cb-trip { background: #1a0000; border-color: #7f1d1d; color: #fca5a5; animation: pulse-border 1.5s infinite; }
+  .cb-title { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .anomaly-box { background: #0a1525; border-left: 3px solid #4a9fd4; border-radius: 6px; padding: 10px 12px; font-size: 10px; line-height: 1.7; color: #94a3b8; margin-top: 10px; }
+  .anomaly-box strong { color: #cbd5e1; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">F</div>
+    <span class="logo-name">FORZY</span>
+    <span class="logo-sub">Industrial AI Platform</span>
+  </div>
+  <div class="header-right">
+    <div class="sensor-status">
+      <div class="dot"></div>
+      <span class="sensor-label">8/8 Sensores Online</span>
+    </div>
+    <span class="server-time" id="clock"></span>
+    <div class="profile-select-wrap">
+      <span class="profile-select-label">Perfil:</span>
+      <select id="profileSelect" onchange="changeProfile(this.value)">
+        <option value="tecnico">Técnico de Operação</option>
+        <option value="engenheiro" selected>Engenheiro de Manutenção</option>
+        <option value="gestor">Gestor de Planta</option>
+        <option value="auditor">Auditor de Segurança</option>
+        <option value="admin">Administrador Forzy</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE BAR -->
+<div class="profile-bar">
+  <div class="profile-left">
+    <div class="avatar" id="avatarInitial">EC</div>
+    <span class="profile-name" id="profileName">Eng. Carlos Mendes</span>
+    <span class="profile-badge" id="profileLabel">Engenheiro de Manutenção</span>
+    <span class="profile-sector" id="profileSector"></span>
+  </div>
+  <span class="profile-info">Planta SP-01 | RBAC Ativo | JWT válido</span>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" id="tab-overview" onclick="setTab('overview')">Visão Geral</button>
+  <button class="tab-btn" id="tab-floorplan" onclick="setTab('floorplan')">Planta Baixa</button>
+  <button class="tab-btn" id="tab-governance" onclick="setTab('governance')" style="display:none">Metric Contract</button>
+  <button class="tab-btn" id="tab-kpi" onclick="setTab('kpi')" style="display:none">KPIs Estratégicos</button>
+  <button class="tab-btn" id="tab-logs" onclick="setTab('logs')" style="display:none">Auditoria</button>
+  <button class="tab-btn" id="tab-fairness" onclick="setTab('fairness')" style="display:none">Fairness</button>
+</div>
+
+<div class="content" id="mainContent"></div>
+
+<script>
+const motors = [
+  { tag:"MTR-042", name:"Bomba Centrífuga", line:"Linha 3", risk:82, status:"critical", vibration:4.52, temp:78, accel:2.4, rul:18, confidence:87.3, failureMode:"Desalinhamento Angular", sector:"Bloco B", current:12.7, x:40, y:32,
+    lineage:{ tag:"ia", tagBy:null, tagAt:null, loc:"ia", locBy:null, locAt:null } },
+  { tag:"MTR-017", name:"Compressor Axial", line:"Linha 1", risk:45, status:"warning", vibration:2.8, temp:62, accel:1.1, rul:45, confidence:72.1, failureMode:"Desbalanceamento", sector:"Bloco A", current:9.4, x:14, y:60,
+    lineage:{ tag:"validado", tagBy:"Eng. Carlos Mendes (ENG-0412)", tagAt:"2026-03-02", loc:"validado", locBy:"Eng. Carlos Mendes (ENG-0412)", locAt:"2026-03-02" } },
+  { tag:"MTR-091", name:"Ventilador Industrial", line:"Linha 2", risk:12, status:"normal", vibration:1.1, temp:41, accel:0.3, rul:120, confidence:94.5, failureMode:"-", sector:"Bloco A", current:8.1, x:26, y:24,
+    lineage:{ tag:"validado", tagBy:"Eng. Patrícia Souza (ENG-0388)", tagAt:"2026-02-14", loc:"validado", locBy:"Eng. Patrícia Souza (ENG-0388)", locAt:"2026-02-14" } },
+  { tag:"MTR-003", name:"Esteira Transportadora", line:"Linha 1", risk:8, status:"normal", vibration:0.8, temp:38, accel:0.2, rul:180, confidence:96.2, failureMode:"-", sector:"Bloco A", current:7.6, x:9, y:22,
+    lineage:{ tag:"validado", tagBy:"Eng. Carlos Mendes (ENG-0412)", tagAt:"2026-01-30", loc:"validado", locBy:"Eng. Carlos Mendes (ENG-0412)", locAt:"2026-01-30" } },
+  { tag:"MTR-055", name:"Bomba Hidráulica", line:"Linha 3", risk:67, status:"warning", vibration:3.2, temp:71, accel:1.3, rul:30, confidence:79.8, failureMode:"Falha de Rolamento", sector:"Bloco B", current:11.1, x:56, y:66,
+    lineage:{ tag:"validado", tagBy:"Eng. Carlos Mendes (ENG-0412)", tagAt:"2026-03-18", loc:"ia", locBy:null, locAt:null } },
+  { tag:"MTR-078", name:"Motor de Extrusão", line:"Linha 4", risk:91, status:"emergency", vibration:5.8, temp:89, accel:3.6, rul:5, confidence:92.1, failureMode:"Sobrecarga Térmica", sector:"Bloco C", current:15.3, x:82, y:42,
+    lineage:{ tag:"ia", tagBy:null, tagAt:null, loc:"ia", locBy:null, locAt:null } },
+  { tag:"MTR-029", name:"Agitador Industrial", line:"Linha 2", risk:22, status:"normal", vibration:1.4, temp:44, accel:0.5, rul:95, confidence:88.7, failureMode:"-", sector:"Bloco B", current:8.3, x:49, y:78,
+    lineage:{ tag:"validado", tagBy:"Eng. Patrícia Souza (ENG-0388)", tagAt:"2026-02-22", loc:"validado", locBy:"Eng. Patrícia Souza (ENG-0388)", locAt:"2026-02-22" } },
+  { tag:"MTR-064", name:"Moinho de Bolas", line:"Linha 4", risk:38, status:"warning", vibration:2.5, temp:58, accel:1.4, rul:52, confidence:75.4, failureMode:"Desbalanceamento", sector:"Bloco C", current:9.8, x:90, y:72,
+    lineage:{ tag:"ia", tagBy:null, tagAt:null, loc:"validado", locBy:"Eng. Carlos Mendes (ENG-0412)", locAt:"2026-03-25" } },
+];
+
+const navAuditLog = [
+  { user:"ENG-0412", time:"2026-05-10T09:14:02Z", mapVersion:"2.3.1", equip:"MTR-042", action:"Reposicionamento de TAG" },
+  { user:"Sistema IA v3.2.1", time:"2026-05-09T22:01:47Z", mapVersion:"2.3.0", equip:"MTR-042", action:"Cadastro gerado por IA (visão computacional)" },
+  { user:"ENG-0388", time:"2026-04-28T15:40:11Z", mapVersion:"2.2.4", equip:"MTR-042", action:"Associação inicial de TAG ao ativo" },
+];
+
+const profiles = {
+  tecnico:     { name:"Op. João Silva", label:"Técnico de Operação", sector:"Bloco B", canShap:false, canValidate:false, canLogs:false, canKPI:false, canRaw:false, canFairness:false, canLineage:false, canNavHistory:false, justSummaryOnly:false, canGovernance:false },
+  engenheiro:  { name:"Eng. Carlos Mendes", label:"Engenheiro de Manutenção", sector:null, canShap:true, canValidate:true, canLogs:false, canKPI:false, canRaw:true, canFairness:false, canLineage:true, canNavHistory:true, justSummaryOnly:false, canGovernance:true },
+  gestor:      { name:"Gest. Ana Rodrigues", label:"Gestor de Planta", sector:null, canShap:false, canValidate:false, canLogs:false, canKPI:true, canRaw:false, canFairness:true, canLineage:false, canNavHistory:false, justSummaryOnly:true, canGovernance:false },
+  auditor:     { name:"Aud. Roberto Lima", label:"Auditor de Segurança", sector:null, canShap:true, canValidate:false, canLogs:true, canKPI:true, canRaw:true, canFairness:true, canLineage:true, canNavHistory:true, justSummaryOnly:false, canGovernance:true },
+  admin:       { name:"Sistema Admin", label:"Administrador Forzy", sector:null, canShap:true, canValidate:true, canLogs:true, canKPI:true, canRaw:true, canFairness:true, canLineage:true, canNavHistory:true, justSummaryOnly:false, canGovernance:true },
+};
+
+const shapData = [
+  { feature:"Vibração Radial (Eixo X)", value:45, color:"#ef4444" },
+  { feature:"Temperatura Carcaça", value:30, color:"#f97316" },
+  { feature:"Corrente Elétrica", value:15, color:"#eab308" },
+  { feature:"Histórico Manutenção", value:10, color:"#3b82f6" },
+];
+
+const logs = [
+  { id:"TRC-001", time:"14:32:07", action:"Alerta gerado pelo modelo IA", user:"Sistema IA v3.2.1", result:"Score 82 - CRÍTICO", type:"alert" },
+  { id:"TRC-002", time:"14:32:08", action:"Hash de integridade verificado", user:"Pipeline Automático", result:"SHA-256 OK", type:"ok" },
+  { id:"TRC-003", time:"14:32:09", action:"Explainability gerada (SHAP)", user:"XAI Engine v2.1", result:"4 features analisadas", type:"info" },
+  { id:"TRC-004", time:"14:35:22", action:"Notificação crítica enviada", user:"Sistema de Alertas", result:"Email + SMS para Eng. Carlos", type:"info" },
+  { id:"TRC-005", time:"15:10:03", action:"Validação humana registrada", user:"Eng. Carlos Mendes (ENG-0412)", result:"ACEITO - OS #4821 gerada", type:"ok" },
+  { id:"TRC-006", time:"15:12:44", action:"Ordem de Serviço criada", user:"Sistema ERP", result:"Prioridade ALTA - Inspeção 72h", type:"ok" },
+];
+
+let currentProfile = "engenheiro";
+let selectedMotor = null;
+let selectedPin = null;
+let currentTab = "overview";
+
+function riskColor(r) {
+  if(r >= 80) return "#ef4444";
+  if(r >= 60) return "#f97316";
+  if(r >= 30) return "#f59e0b";
+  return "#10b981";
+}
+
+function statusClass(s) { return "status-"+s; }
+
+function changeProfile(p) {
+  currentProfile = p;
+  selectedMotor = null;
+  const prof = profiles[p];
+  document.getElementById("profileName").textContent = prof.name;
+  document.getElementById("avatarInitial").textContent = prof.name.replace(/^[A-Za-z]+\.\s*/, "").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  document.getElementById("profileLabel").textContent = prof.label;
+  document.getElementById("profileSector").textContent = prof.sector ? "Setor: "+prof.sector : "";
+  // Show/hide tabs
+  document.getElementById("tab-kpi").style.display = prof.canKPI ? "" : "none";
+  document.getElementById("tab-logs").style.display = prof.canLogs ? "" : "none";
+  document.getElementById("tab-fairness").style.display = prof.canFairness ? "" : "none";
+  document.getElementById("tab-governance").style.display = prof.canGovernance ? "" : "none";
+  if(!prof.canKPI && currentTab === "kpi") currentTab = "overview";
+  if(!prof.canLogs && currentTab === "logs") currentTab = "overview";
+  if(!prof.canFairness && currentTab === "fairness") currentTab = "overview";
+  if(!prof.canGovernance && currentTab === "governance") currentTab = "overview";
+  setTab(currentTab);
+}
+
+function setTab(t) {
+  currentTab = t;
+  selectedMotor = null;
+  selectedPin = null;
+  ["overview","floorplan","governance","kpi","logs","fairness"].forEach(id => {
+    const el = document.getElementById("tab-"+id);
+    if(el) el.classList.toggle("active", id === t);
+  });
+  render();
+}
+
+function render() {
+  const prof = profiles[currentProfile];
+  let html = "";
+  if(currentTab === "overview") html = renderOverview(prof);
+  else if(currentTab === "floorplan") html = renderFloorplan(prof);
+  else if(currentTab === "governance") html = renderGovernance(prof);
+  else if(currentTab === "kpi") html = renderKPI(prof);
+  else if(currentTab === "logs") html = renderLogs(prof);
+  else if(currentTab === "fairness") html = renderFairness(prof);
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+function renderOverview(prof) {
+  if(selectedMotor !== null) return renderDetail(motors[selectedMotor], prof);
+  const visible = prof.sector ? motors.filter(m => m.sector === prof.sector) : motors;
+  const alerts = visible.filter(m => m.status !== "normal").length;
+  const crits = visible.filter(m => ["critical","emergency"].includes(m.status)).length;
+  return `
+  <div class="summary-grid">
+    <div class="summary-card" style="border-left-color:#2563eb">
+      <div class="summary-label">Motores Monitorados</div>
+      <div class="summary-value" style="color:#4a9fd4">${visible.length}</div>
+      <div class="summary-sub">${prof.sector ? "Setor "+prof.sector : "Planta SP-01 - todos"}</div>
+    </div>
+    <div class="summary-card" style="border-left-color:#f59e0b">
+      <div class="summary-label">Alertas Ativos</div>
+      <div class="summary-value" style="color:#f59e0b">${alerts}</div>
+      <div class="summary-sub">atenção + crítico + emergência</div>
+    </div>
+    <div class="summary-card" style="border-left-color:#ef4444">
+      <div class="summary-label">Críticos / Emergência</div>
+      <div class="summary-value" style="color:#ef4444">${crits}</div>
+      <div class="summary-sub">requerem validação humana</div>
+    </div>
+    <div class="summary-card" style="border-left-color:#10b981">
+      <div class="summary-label">Disponibilidade</div>
+      <div class="summary-value" style="color:#10b981">94.7%</div>
+      <div class="summary-sub">MTBF: 847h | MTTR: 4.2h</div>
+    </div>
+  </div>
+  <div class="motor-section-label">ATIVOS MONITORADOS - CLIQUE PARA DETALHAR</div>
+  <div class="motor-grid">
+    ${visible.map((m,i) => motorCard(m, motors.indexOf(m))).join("")}
+  </div>`;
+}
+
+function motorCard(m, idx) {
+  const rc = riskColor(m.risk);
+  return `<div class="motor-card ${m.status === "emergency" ? "emergency" : ""}" onclick="openMotor(${idx})">
+    <div class="motor-top">
+      <div>
+        <div class="motor-tag">${m.tag}</div>
+        <div class="motor-line">${m.line}</div>
+      </div>
+      <span class="status-pill ${statusClass(m.status)}">${{normal:"Normal",warning:"Atenção",critical:"Crítico",emergency:"Emergência"}[m.status]}</span>
+    </div>
+    <div class="motor-name">${m.name}</div>
+    <div class="risk-bar-wrap">
+      <div class="risk-label-row">
+        <span class="risk-label">Score de Risco</span>
+        <span class="risk-value" style="color:${rc}">${m.risk}/100</span>
+      </div>
+      <div class="risk-bar"><div class="risk-bar-fill" style="width:${m.risk}%;background:${rc}"></div></div>
+    </div>
+    <div class="motor-metrics">
+      <div class="metric-item">
+        <div class="metric-label">Vibração</div>
+        <div class="metric-value">${m.vibration} mm/s</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label">Temperatura</div>
+        <div class="metric-value">${m.temp}°C</div>
+      </div>
+    </div>
+    <div class="rul-badge">RUL: ${m.rul}d</div>
+  </div>`;
+}
+
+function openMotor(idx) {
+  selectedMotor = idx;
+  render();
+}
+
+function selectPin(idx) {
+  selectedPin = idx;
+  render();
+}
+
+const statusLabel = {normal:"Normal",warning:"Atenção",critical:"Crítico",emergency:"Emergência"};
+
+function renderFloorplan(prof) {
+  const visible = prof.sector ? motors.filter(m => m.sector === prof.sector) : motors;
+  const zones = [
+    { name:"Bloco A", left:2, top:6, width:30, height:88 },
+    { name:"Bloco B", left:34, top:6, width:32, height:88 },
+    { name:"Bloco C", left:68, top:6, width:30, height:88 },
+  ];
+  const pins = visible.map(m => {
+    const idx = motors.indexOf(m);
+    const cls = "pin-"+m.status + (m.status === "emergency" ? " pin-emergency" : "");
+    return `<div class="motor-pin ${cls} ${selectedPin===idx?'selected':''}" style="left:${m.x}%;top:${m.y}%" onclick="selectPin(${idx})" title="${m.tag}">${m.tag.split('-')[1]}</div>`;
+  }).join("");
+  const lockedZones = prof.sector ? zones.filter(z => z.name !== prof.sector).map(z =>
+    `<div class="pin-locked" style="left:${z.left+z.width/2}%;top:${z.top+z.height/2}%">X</div>`).join("") : "";
+
+  return `
+  <div class="disclaimer-banner">
+    <div class="disclaimer-item"><span class="disclaimer-dot" style="background:#10b981"></span> Status dos ícones: tempo real (D+0), sincronizado via NTP, latência típica &lt; 5s</div>
+    <div class="disclaimer-item"><span class="disclaimer-dot" style="background:#4a9fd4"></span> Mapa v2.3.1, última edição de layout: 2026-05-10</div>
+    <div class="disclaimer-item"><span class="disclaimer-dot" style="background:#f59e0b"></span> Histórico exibido nos painéis é agregação D-1</div>
+  </div>
+  <div class="floorplan-wrap">
+    <div class="floor-canvas">
+      ${zones.map(z => `<div class="floor-zone" style="left:${z.left}%;top:${z.top}%;width:${z.width}%;height:${z.height}%"><span class="floor-zone-label">${z.name}</span></div>`).join("")}
+      ${pins}
+      ${lockedZones}
+      <div class="floor-legend">
+        <span><span class="legend-dot" style="background:#10b981"></span>Normal</span>
+        <span><span class="legend-dot" style="background:#f59e0b"></span>Atenção</span>
+        <span><span class="legend-dot" style="background:#ef4444"></span>Crítico</span>
+        <span><span class="legend-dot" style="background:#fca5a5"></span>Emergência</span>
+      </div>
+    </div>
+    ${renderNavSidePanel(prof)}
+  </div>`;
+}
+
+function renderNavSidePanel(prof) {
+  if(selectedPin === null) {
+    return `<div class="nav-side-panel"><div class="nav-side-empty">Clique em um motor na planta baixa para ver a justificativa do status, a linhagem do cadastro e o histórico de movimentação da TAG (conforme permissão do seu perfil).</div></div>`;
+  }
+  const m = motors[selectedPin];
+  const rc = riskColor(m.risk);
+  const sevColor = {normal:"#10b981",warning:"#f59e0b",critical:"#ef4444",emergency:"#fca5a5"}[m.status];
+
+  const justificativaFull = m.failureMode !== "-"
+    ? `Alerta: ${{normal:"",warning:"vibração",critical:"vibração",emergency:"vibração"}[m.status]} acima do esperado: <strong>${m.vibration} mm/s RMS</strong> (limiar: 3,5 mm/s). Padrão compatível com <strong>${m.failureMode}</strong>. Confiança do modelo: ${m.confidence}%. Recomendação: inspeção em até ${m.status==="emergency"?"2 horas":m.status==="critical"?"24 horas":"72 horas"}.`
+    : `Motor operando dentro dos parâmetros normais. Nenhuma anomalia detectada nos últimos ciclos.`;
+  const justificativaResumo = m.failureMode !== "-"
+    ? `Status ${statusLabel[m.status]}: possível ${m.failureMode}, confiança ${m.confidence}%.`
+    : `Status Normal: sem anomalias.`;
+  const justificativaHtml = `
+    <div class="panel-title" style="margin-bottom:8px">Justificativa do Status</div>
+    <div class="justification-box" style="border-left-color:${sevColor};color:${m.status==='normal'?'#cbd5e1':'#fca5a5'}">
+      ${prof.justSummaryOnly ? justificativaResumo : justificativaFull}
+    </div>`;
+
+  const lineageHtml = prof.canLineage ? `
+    <div class="panel-title" style="margin:14px 0 8px">Linhagem do Dado de Cadastro</div>
+    <div class="lineage-row">
+      <div>
+        <div class="lineage-key">TAG do equipamento</div>
+        <div class="lineage-meta">${m.lineage.tag === "validado" ? "Validado por "+m.lineage.tagBy+" em "+m.lineage.tagAt : "Gerado por IA - visão computacional, pendente de validação"}</div>
+      </div>
+      <span class="lineage-badge ${m.lineage.tag==='validado'?'lineage-validado':'lineage-ia'}">${m.lineage.tag==='validado'?'Validado':'IA-Generated'}</span>
+    </div>
+    <div class="lineage-row">
+      <div>
+        <div class="lineage-key">Localização na planta</div>
+        <div class="lineage-meta">${m.lineage.loc === "validado" ? "Validado por "+m.lineage.locBy+" em "+m.lineage.locAt : "Gerado por IA - extração automática, pendente de validação"}</div>
+      </div>
+      <span class="lineage-badge ${m.lineage.loc==='validado'?'lineage-validado':'lineage-ia'}">${m.lineage.loc==='validado'?'Validado':'IA-Generated'}</span>
+    </div>` : `<div style="margin-top:14px;color:#4a6fa5;font-size:9px">Linhagem do dado - visível apenas para Engenheiro, Auditor e Administrador (minimização de dados).</div>`;
+
+  const navHistoryHtml = prof.canNavHistory ? `
+    <div class="panel-title" style="margin:14px 0 8px">Histórico de Movimentação da TAG</div>
+    <table class="nav-audit-table">
+      <thead><tr><th>Usuário</th><th>Timestamp</th><th>Mapa</th><th>Ação</th></tr></thead>
+      <tbody>
+        ${navAuditLog.filter(l => l.equip === m.tag).map(l => `<tr><td>${l.user}</td><td>${l.time}</td><td>${l.mapVersion}</td><td>${l.action}</td></tr>`).join("") || `<tr><td colspan="4" style="color:#4a6fa5">Sem movimentações registradas para esta TAG.</td></tr>`}
+      </tbody>
+    </table>` : `<div style="margin-top:14px;color:#4a6fa5;font-size:9px">Histórico de movimentação - visível apenas para Engenheiro, Auditor e Administrador.</div>`;
+
+  return `
+  <div class="nav-side-panel">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="font-size:15px;font-weight:700;color:#f1f5f9;letter-spacing:1px">${m.tag}</div>
+      <span class="status-pill ${statusClass(m.status)}">${statusLabel[m.status]}</span>
+    </div>
+    <div style="color:#4a6fa5;font-size:10px;margin-top:-6px">${m.name} - ${m.line} - ${m.sector}</div>
+    ${justificativaHtml}
+    ${lineageHtml}
+    ${navHistoryHtml}
+  </div>`;
+}
+
+function renderDetail(m, prof) {
+  const rc = riskColor(m.risk);
+  const shapHtml = prof.canShap ? `
+    <div class="panel-title">SHAP - Contribuição por Feature</div>
+    ${shapData.map(d => `
+      <div class="factor-row" style="margin-bottom:10px">
+        <div class="factor-top">
+          <span class="factor-name">${d.feature}</span>
+          <span class="factor-pct" style="color:${d.color}">${d.value}%</span>
+        </div>
+        <div class="factor-bar"><div class="factor-fill" style="width:${d.value}%;background:${d.color}"></div></div>
+      </div>`).join("")}
+    <div style="color:#4a6fa5;font-size:9px;margin-top:6px">Explicação: Vibração radial é o principal fator (${shapData[0].value}%) para a classificação de ${m.failureMode}.</div>
+    <div class="hist-grid">
+      ${["30 dias","60 dias","90 dias"].map((p,i) => `
+        <div class="hist-cell">
+          <div class="hist-period">${p}</div>
+          <div class="hist-val">+${[38,25,18][i]}%</div>
+          <div class="hist-sub">vs. média</div>
+        </div>`).join("")}
+    </div>` :
+    `<div class="access-denied"><div class="access-denied-icon">RESTRITO</div><div class="access-denied-text">SHAP - Acesso restrito ao perfil Engenheiro ou superior.<br>Seu perfil: ${prof.label}</div></div>`;
+
+  const rawHtml = prof.canRaw ? `
+    <div class="detail-panel">
+      <div class="panel-title">DADOS BRUTOS DO SENSOR</div>
+      <div class="raw-data-box">
+        <div><span class="key">sensor_vib_x:</span> <span class="val">4.52 mm/s RMS</span></div>
+        <div><span class="key">sensor_vib_y:</span> <span class="val">2.11 mm/s RMS</span></div>
+        <div><span class="key">sensor_vib_z:</span> <span class="val">1.87 mm/s RMS</span></div>
+        <div><span class="key">sensor_temp:  </span> <span class="val">${m.temp}.3 °C</span></div>
+        <div><span class="key">sensor_current:</span> <span class="val">${m.current} A (nom: 10.5 A)</span></div>
+        <div><span class="key">fft_2x_amplitude:</span> <span class="val">3.21 mm/s</span></div>
+        <div><span class="key">kurtosis:      </span> <span class="val">4.82</span></div>
+        <div><span class="key">crest_factor:  </span> <span class="val">5.14</span></div>
+        <div><span class="key">timestamp:     </span> <span class="val">2026-05-10T14:32:07Z</span></div>
+        <div><span class="key">algo_version:  </span> <span class="val">v3.2.1-prod</span></div>
+        <div><span class="key">trace_id:      </span> <span class="val">f47ac10b-58cc-4372...</span></div>
+      </div>
+    </div>` : "";
+
+  const validateHtml = prof.canValidate ? `
+    <div class="actions">
+      <button class="btn btn-accept" onclick="alert('Alerta ACEITO. Ordem de Serviço #4821 gerada. Evento registrado no log de rastreabilidade.')">Aceitar Alerta</button>
+      <button class="btn btn-reject" onclick="alert('Alerta REJEITADO. Evento registrado para re-treinamento do modelo.')">Rejeitar</button>
+      <button class="btn btn-reclassify" onclick="alert('Abrindo painel de reclassificação...')">Reclassificar</button>
+    </div>` : `<div style="margin-top:10px;color:#4a6fa5;font-size:9px">Validação disponível apenas para Engenheiro de Manutenção e Admin.</div>`;
+
+  return `
+    <div class="detail-back" onclick="selectedMotor=null;render()">Voltar à Visão Geral</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:#f1f5f9;letter-spacing:2px">${m.tag}</div>
+        <div style="color:#4a6fa5;font-size:11px">${m.name} - ${m.line} - Planta SP-01</div>
+      </div>
+      <span class="status-pill ${statusClass(m.status)}" style="font-size:11px;padding:4px 12px">${{normal:"Normal",warning:"Atenção",critical:"Crítico",emergency:"EMERGÊNCIA"}[m.status]}</span>
+    </div>
+    <div class="detail-grid">
+      <div>
+        <div class="detail-panel" style="margin-bottom:12px">
+          <div class="panel-title">ALERTA EXPLICÁVEL - EXPLAINABILITY</div>
+          <div class="alert-box">
+            <div class="alert-header">
+              <span class="alert-id">ALT-2026-05-10-00847</span>
+              <span class="alert-sev status-${m.status}">${m.status.toUpperCase()}</span>
+            </div>
+            <div class="alert-text">
+              ${m.failureMode !== "-" ? `Vibração radial (eixo X) atingiu <strong>${m.vibration} mm/s RMS</strong>, excedendo o limiar de 3,5 mm/s. Padrão espectral com harmônica 2x compatível com <strong>${m.failureMode}</strong>. Temperatura ${[38,25,18][0]}% acima da média histórica.` : "Motor operando dentro dos parâmetros normais. Nenhuma anomalia detectada."}
+            </div>
+            <div class="confidence-row">
+              <span>Confiança do modelo</span>
+              <span class="confidence-val">${m.confidence}%</span>
+            </div>
+          </div>
+          <div class="rul-section">
+            <div>
+              <div class="rul-label">REMAINING USEFUL LIFE (RUL)</div>
+              <div style="color:#4a6fa5;font-size:8px">Tempo estimado até falha</div>
+            </div>
+            <div>
+              <span class="rul-val" style="color:${rc}">${m.rul}</span>
+              <span class="rul-unit">dias ± 5</span>
+            </div>
+          </div>
+          ${validateHtml}
+          <div class="algo-version">Algoritmo: v3.2.1-prod | SHAP v0.43 | Deploy: 2026-04-28</div>
+        </div>
+      </div>
+      <div>
+        <div class="detail-panel" style="margin-bottom:12px">
+          ${shapHtml}
+        </div>
+        ${rawHtml}
+      </div>
+    </div>`;
+}
+
+// Metric Contract - thresholds oficiais por sensor (Sprint 3)
+const metricContract = {
+  vibracao:    { label:"Vibração Radial (RMS)", unit:"mm/s", normal:2.5, atencao:3.5, critico:5.0, baseline:1.4, meta:"< 2.5" },
+  temperatura: { label:"Temperatura de Carcaça", unit:"°C", normal:55, atencao:75, critico:85, baseline:44, meta:"< 55" },
+  aceleracao:  { label:"Aceleração de Impacto (Choque)", unit:"g", normal:1.0, atencao:2.0, critico:3.0, baseline:0.4, meta:"< 1.0" },
+};
+
+let govSensor = "vibracao";
+let govScenario = "normal";
+
+function setGovSensor(s) { govSensor = s; render(); }
+function setGovScenario(s) { govScenario = s; render(); }
+
+function renderGovernance(prof) {
+  const mc = metricContract[govSensor];
+
+  const scenarioData = {
+    normal:   { conf:91.4, gap:0, note:"Leitura íntegra, dentro da janela de amostragem esperada (1kHz vibração / 1Hz temperatura). Hash SHA-256 verificado." },
+    degraded: { conf:54.2, gap:18, note:"Falha intermitente de 18% dos pacotes na janela de 60s (abaixo do limite de timeout, mas acima do aceitável para decisão autônoma)." },
+    failure:  { conf:0, gap:63, note:"Sensor sem reporte há 4 ciclos consecutivos (regra herdada da auditoria automática, Sprint 1, seção 5.1) e leitura fora da faixa física do datasheet do fabricante." },
+  };
+  const sc = scenarioData[govScenario];
+
+  let bannerClass, bannerTitle, bannerText, systemAction;
+  if(govScenario === "normal") {
+    bannerClass = "cb-ok"; bannerTitle = "IA APROVADA PARA DECISÃO AUTÔNOMA";
+    bannerText = `Dado íntegro (gap ${sc.gap}%, confiança do modelo ${sc.conf}%). O sistema classifica o valor contra os thresholds do Metric Contract e gera o alerta correspondente automaticamente: <strong>informação explícita</strong>, sem necessidade de handoff.`;
+    systemAction = "Alerta gerado e publicado no dashboard conforme severidade do threshold. Nenhuma intervenção humana bloqueante.";
+  } else if(govScenario === "degraded") {
+    bannerClass = "cb-warn"; bannerTitle = "SUPERVISÃO REFORÇADA - CONFIANÇA ABAIXO DO LIMIAR";
+    bannerText = `Gap de dados de ${sc.gap}% e confiança do modelo em ${sc.conf}% (limiar mínimo para decisão autônoma: 60%). O Circuit Breaker não trava o alerta, mas rebaixa seu status para <strong>"não confirmado"</strong> e exige validação humana antes de qualquer Ordem de Serviço.`;
+    systemAction = "Alerta sinalizado como BAIXA CONFIANÇA. Handoff acionado para o Engenheiro de Manutenção (protocolo seção 10.6). IA não decide sozinha.";
+  } else {
+    bannerClass = "cb-trip"; bannerTitle = "CIRCUIT BREAKER ACIONADO";
+    bannerText = `Gap de dados de ${sc.gap}% (limite de contenção: 30%) e/ou leitura fisicamente incompatível com o datasheet do ativo. O sistema <strong>trava o alerta automático</strong> para evitar parada desnecessária da planta motivada por dado não confiável.`;
+    systemAction = "Nenhuma Ordem de Serviço é gerada a partir deste dado. Alerta suprimido e marcado como INVÁLIDO. Handoff obrigatório e imediato para o Engenheiro de Manutenção plantonista.";
+  }
+
+  return `
+  <div class="gov-grid">
+    <div class="gov-panel">
+      <div class="panel-title">Metric Contract - Thresholds por Sensor</div>
+      <table class="threshold-table">
+        <thead><tr><th>Sensor</th><th>Normal</th><th>Atenção</th><th>Crítico</th><th>Emergência</th><th>Baseline atual</th></tr></thead>
+        <tbody>
+          ${Object.entries(metricContract).map(([k,v]) => `
+          <tr>
+            <td>${v.label} <span style="color:#4a6fa5;font-weight:400">(${v.unit})</span></td>
+            <td class="th-normal">&lt; ${v.normal}</td>
+            <td class="th-atencao">${v.normal}-${v.atencao}</td>
+            <td class="th-critico">${v.atencao}-${v.critico}</td>
+            <td class="th-emergencia">&gt; ${v.critico}</td>
+            <td>${v.baseline} ${v.unit}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="anomaly-box">
+        <strong>Definição de anomalia:</strong> comportamento fora do esperado é todo valor que ultrapassa o limiar de Atenção por mais de 1 ciclo de leitura consecutivo <em>e</em> cujo padrão (espectral, térmico ou de choque) não é explicado por ruído aleatório. Ação automática: o sistema gera um alerta proporcional à severidade (Atenção/Crítico/Emergência) - a IA nunca interrompe a planta sozinha; interlocks físicos de segurança permanecem fora do escopo algorítmico.
+      </div>
+    </div>
+
+    <div class="gov-panel">
+      <div class="panel-title">Simulador de Circuit Breaker - Nível de Incerteza do Dado</div>
+      <div class="gov-sim-label">Sensor</div>
+      <div class="gov-sim-controls">
+        ${Object.entries(metricContract).map(([k,v]) => `<button class="sim-btn ${govSensor===k?'active-normal':''}" onclick="setGovSensor('${k}')">${v.label}</button>`).join("")}
+      </div>
+      <div class="gov-sim-label">Cenário de Qualidade do Dado</div>
+      <div class="gov-sim-controls">
+        <button class="sim-btn ${govScenario==='normal'?'active-normal':''}" onclick="setGovScenario('normal')">Normal</button>
+        <button class="sim-btn ${govScenario==='degraded'?'active-degraded':''}" onclick="setGovScenario('degraded')">Dados Degradados</button>
+        <button class="sim-btn ${govScenario==='failure'?'active-failure':''}" onclick="setGovScenario('failure')">Falha do Sensor</button>
+      </div>
+      <div class="cb-banner ${bannerClass}">
+        <div class="cb-title">${bannerTitle}</div>
+        ${bannerText}
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);font-size:9px;color:#94a3b8">
+          <strong style="color:inherit">Ação do sistema:</strong> ${systemAction}<br>
+          <strong style="color:inherit">Detalhe técnico:</strong> ${sc.note}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderKPI(prof) {
+  if(!prof.canKPI) return `<div class="access-denied"><div class="access-denied-icon">RESTRITO</div><div class="access-denied-text">Acesso restrito a Gestores, Auditores e Administradores.</div></div>`;
+  return `
+  <div class="kpi-grid">
+    <div class="kpi-panel">
+      <div class="panel-title">Disponibilidade Operacional</div>
+      ${[["Planta SP-01","94.7%","#10b981"],["Linha 1","97.2%","#10b981"],["Linha 2","96.8%","#10b981"],["Linha 3","89.1%","#f59e0b"],["Linha 4","91.3%","#f59e0b"]].map(([k,v,c]) => `<div class="kpi-row"><span class="kpi-key">${k}</span><span class="kpi-val" style="color:${c}">${v}</span></div>`).join("")}
+    </div>
+    <div class="kpi-panel">
+      <div class="panel-title">Indicadores de Manutenção</div>
+      ${[["MTBF Médio","847 hrs","#4a9fd4"],["MTTR Médio","4.2 hrs","#4a9fd4"],["Custo evitado/mês","R$ 234.000","#10b981"],["Alertas validados","91.3%","#10b981"],["Alertas rejeitados (IA)","8.7%","#f59e0b"]].map(([k,v,c]) => `<div class="kpi-row"><span class="kpi-key">${k}</span><span class="kpi-val" style="color:${c}">${v}</span></div>`).join("")}
+    </div>
+    <div class="kpi-panel">
+      <div class="panel-title">Performance do Modelo IA</div>
+      ${[["Precisão","89.7%","#4a9fd4"],["Recall","93.1%","#06b6d4"],["F1-Score","91.4%","#8b5cf6"],["AUC-ROC","0.957","#10b981"],["Latência p99","347 ms","#10b981"]].map(([k,v,c]) => `<div class="kpi-row"><span class="kpi-key">${k}</span><span class="kpi-val" style="color:${c}">${v}</span></div>`).join("")}
+    </div>
+    <div class="kpi-panel">
+      <div class="panel-title">Fairness - Equidade do Modelo</div>
+      ${[["Acerto motores novos (<2a)","92.1%","#10b981"],["Acerto motores antigos (>15a)","87.4%","#f59e0b"],["Gap máx. por fabricante","4.7%","#f59e0b"],["Drift de modelo detectado","Não","#10b981"],["Última revisão de fairness","2026-04-01","#4a9fd4"]].map(([k,v,c]) => `<div class="kpi-row"><span class="kpi-key">${k}</span><span class="kpi-val" style="color:${c}">${v}</span></div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function renderLogs(prof) {
+  if(!prof.canLogs) return `<div class="access-denied"><div class="access-denied-icon">RESTRITO</div><div class="access-denied-text">Logs de Auditoria - Acesso exclusivo para Auditor e Administrador.</div></div>`;
+  return `
+  <div class="log-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="panel-title" style="margin:0">LOG DE AUDITORIA - 2026-05-10 - MTR-042</div>
+      <span class="integrity-badge">Integridade 100%</span>
+    </div>
+    <table class="log-table">
+      <thead><tr>
+        <th>Trace ID</th><th>Hora</th><th>Ação</th><th>Usuário / Sistema</th><th>Resultado</th>
+      </tr></thead>
+      <tbody>
+        ${logs.map(l => `<tr>
+          <td class="trace-id">${l.id}</td>
+          <td style="color:#64748b">${l.time}</td>
+          <td style="color:#e2e8f0">${l.action}</td>
+          <td style="color:#64748b">${l.user}</td>
+          <td style="color:${l.type==="alert"?"#ef4444":l.type==="ok"?"#10b981":"#4a9fd4"}">${l.result}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+    <div class="log-footer">
+      <span>Modelo IA: v3.2.1-prod | Armazenamento: PostgreSQL append-only | Retenção: 5 anos</span>
+      <span>Auditoria: NIST SP 800-162 | ISO 55000 | LGPD</span>
+    </div>
+  </div>`;
+}
+
+function renderFairness(prof) {
+  if(!prof.canFairness) return `<div class="access-denied"><div class="access-denied-icon">RESTRITO</div><div class="access-denied-text">Painel de Fairness - Acesso restrito a Gestores, Auditores e Administradores.</div></div>`;
+  const biases = [
+    { name:"Viés de Antiguidade", level:"alta", levelClass:"bias-high", desc:"Motores novos (<2 anos) têm mais dados de treinamento que ativos legados (>15 anos), gerando subrepresentação de padrões de degradação avançada.", mitigation:"SMOTE + coleta de dados de motores legados. Meta: 25% do dataset até Dez/2026." },
+    { name:"Viés de Fabricante", level:"média", levelClass:"bias-med", desc:"62% dos dados de treinamento são motores WEG. Marcas como Siemens, ABB e Nidec estão subrepresentadas.", mitigation:"Programa multi-fabricante: meta de 15% por fabricante. Transfer learning entre marcas." },
+    { name:"Viés Ambiental", level:"alta", levelClass:"bias-high", desc:"Treinamento em condições controladas (20-25°C). Ambientes reais operam de 5-45°C e umidade 20-95%.", mitigation:"Parcerias com plantas em regiões climáticas diversas. GANs para dados sintéticos." },
+    { name:"Viés de Dados Raros", level:"média", levelClass:"bias-med", desc:"Falha de isolamento tem <50 exemplos vs. 3.000+ de desbalanceamento, causando viés para falhas frequentes.", mitigation:"Over-sampling (SMOTE) e geração sintética via GANs condicionadas. Revisão trimestral." },
+  ];
+  return `
+  <div class="fairness-grid">
+    ${biases.map(b => `
+    <div class="bias-card">
+      <div style="display:flex;align-items:center">
+        <div style="font-size:11px;font-weight:700;color:#f1f5f9">${b.name}</div>
+        <span class="bias-tag ${b.levelClass}">Risco ${b.level}</span>
+      </div>
+      <div class="bias-desc">${b.desc}</div>
+      <div class="bias-mitigation">Mitigação: ${b.mitigation}</div>
+    </div>`).join("")}
+  </div>`;
+}
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent = now.toLocaleString("pt-BR") + " NTP";
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Initial render
+changeProfile(currentProfile);
+</script>
+</body>
+</html>

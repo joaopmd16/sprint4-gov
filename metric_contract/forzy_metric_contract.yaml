@@ -1,0 +1,73 @@
+# Metric Contract - Forzy: Governanca de Sensores Criticos
+# Fonte: secao 10.1 do documento (Tabelas 15 a 20). Versionamento semantico:
+#   PATCH = correcao sem mudar regra | MINOR = regra/campo novo compativel | MAJOR = muda threshold, faixa ou perfil
+contract:
+  name: "Forzy: Governanca de Sensores Criticos"
+  version: "1.1.0"
+  created: "2026-08-26"
+  updated: "2026-12-01"
+  business_owner: "Gestor de Planta, Unidade SP-01"
+  technical_owner: "engenharia.dados@forzy.ai"
+  changelog: "metric_contract/CHANGELOG.md"
+
+asset_scope:
+  tag_pattern: "MTR-<nnn>-<planta>-<linha>"   # ex.: MTR-042-SP01-L3
+  example_tag: "MTR-042-SP01-L3"
+
+metrics:
+  - id: vibracao_radial_rms
+    name: "Vibracao Radial (RMS)"
+    unit: "mm/s RMS"
+    reference: "ISO 10816"
+    baseline: 1.4
+    target: "< 2.5"
+    severity:
+      normal:     { max: 2.5 }
+      atencao:    { min: 2.5, max: 3.5 }
+      critico:    { min: 3.5, max: 5.0 }
+      emergencia: { min: 5.0 }
+    max_ingestion_delay_s: 5
+  - id: temperatura_carcaca
+    name: "Temperatura de Carcaca"
+    unit: "degC"
+    baseline: 44
+    target: "< 55"
+    severity:
+      normal:     { max: 55 }
+      atencao:    { min: 55, max: 75 }
+      critico:    { min: 75, max: 85 }
+      emergencia: { min: 85 }
+    max_ingestion_delay_s: 60
+  - id: aceleracao_impacto
+    name: "Aceleracao de Impacto (Choque)"
+    unit: "g"
+    baseline: 0.4
+    target: "< 1.0"
+    severity:
+      normal:     { max: 1.0 }
+      atencao:    { min: 1.0, max: 2.0 }
+      critico:    { min: 2.0, max: 3.0 }
+      emergencia: { min: 3.0 }
+    max_ingestion_delay_s: 5
+
+anomaly_definition:
+  rule: "leitura acima do limiar de Atencao por mais de um ciclo de agregacao"
+
+data_quality:
+  baseline_deviation_pct: 15          # +/- 15% sobre a baseline de calibracao
+  max_gap_pct_for_autonomy: 10        # gap < 10% na janela de 60 s
+  min_model_confidence: 0.60
+  # v1.1.0 (MINOR) - saidas do postmortem da secao 12.5:
+  frozen_value_rule: { same_value_or_zero_minutes: 10, action: "quarentena + Circuit Breaker Nivel 1" }
+  cross_sensor_coherence: { rule: "vibracao > 0.1 mm/s com temperatura = 0 degC", action: "quarentena" }
+
+circuit_breaker:
+  level_0: { condition: "gap < 10% e confianca >= 60%", effect: "alerta publicado normalmente", ai_authority: "decide severidade" }
+  level_1: { condition: "gap 10-30% ou confianca 40-60%", effect: "alerta rebaixado para nao confirmado", ai_authority: "sinaliza, nao decide", handoff_sla: "2 h" }
+  level_2: { condition: "gap > 30% ou confianca < 40% ou leitura invalida", effect: "alerta suprimido e marcado invalido", ai_authority: "nenhuma - handoff", handoff_sla: "< 15 min" }
+  ingestion_delay_incident_h: 48
+
+assistant:                             # secao 11 - Sprint 4
+  min_source_similarity: 0.75
+  no_source_action: "encaminhar para revisao humana (Engenheiro de Manutencao)"
+  block_when_circuit_breaker_level: [1, 2]
