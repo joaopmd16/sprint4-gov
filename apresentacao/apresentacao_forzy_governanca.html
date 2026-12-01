@@ -190,15 +190,15 @@ body.notas .nota{display:block;position:absolute;left:0;right:0;bottom:0;backgro
 <div class="nota">Matriz RACI das recomendações. O ponto do RPA: o robô grava e muda status sozinho, então o admin é responsável pelo robô e o engenheiro aprova o conteúdo. Na imagem, a ordem de serviço gerada automaticamente, que o engenheiro confirma.</div>
 </section>
 <section id="s4-devdata" class="dark">
-<p class="eyebrow">SPRINT 4 · GOVERNANÇA ÁGIL E DEVDATA</p>
-<h2>Do protótipo para a operação</h2>
+<p class="eyebrow">SPRINT 4 · OPERAÇÃO DO DIA A DIA</p>
+<h2>Como manter o sistema funcionando</h2>
 <div class="cards">
-<div class="card anim" style="--i:0"><h3>Medallion</h3><p class="label">Bronze: telemetria bruta e fotos da placa. Silver: unidades e cadastro validado. Gold: KPIs, alertas e base do RAG.</p></div>
-<div class="card anim" style="--i:1"><h3>Gates</h3><p class="label">1º Quality Gate entre Bronze e Silver. Versão nova passa por MAT, golden dataset, linter e varredura de segredos.</p></div>
-<div class="card anim" style="--i:2"><h3>SLOs</h3><p class="label">Vibração na tela em até 10 s, completude ≥ 95%, precisão ≥ 90%, disponibilidade 99,5%.</p></div>
-<div class="card anim" style="--i:3"><h3>Postmortem</h3><p class="label">Sensor TMP-042 mandou zeros por 2 h. Causa: o gate não barrava valor congelado. Virou regra no Metric Contract v1.1.0.</p></div>
+<div class="card anim" style="--i:0"><h3>Separar os dados</h3><p class="label">Bruto → limpo → pronto para usar.</p></div>
+<div class="card anim" style="--i:1"><h3>Barrar dado ruim</h3><p class="label">Sensor com defeito é barrado antes de virar alerta.</p></div>
+<div class="card anim" style="--i:2"><h3>Metas</h3><p class="label">Vibração aparece na tela em até 10 segundos.</p></div>
+<div class="card anim" style="--i:3"><h3>Aprender com o erro</h3><p class="label">Sensor mandou zero por 2 h. Viramos isso em regra nova.</p></div>
 </div>
-<div class="nota">Aqui é o "rumo futuro". O primeiro quality gate fica entre bronze e silver porque é ali que um sensor ruim tem que ser barrado. No postmortem, sem culpados: a falha era do gate. O Metric Contract agora é um YAML versionado com changelog, no repositório.</div>
+<div class="nota">Aqui é como o sistema funcionaria no dia a dia. Primeiro, separar o dado bruto do dado limpo e do dado pronto (o nome técnico é arquitetura Medallion). Segundo, barrar sensor com defeito logo na entrada (o Quality Gate). Terceiro, ter metas de funcionamento, os SLOs. E quarto, quando der problema, analisar sem culpar ninguém: um sensor mandou zero por 2 horas e isso virou regra nova no Metric Contract.</div>
 </section>
 <section id="resultados" class="light">
 <p class="eyebrow">RESULTADOS</p>
